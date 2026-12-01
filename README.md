@@ -1,6 +1,6 @@
 # Pi Extensions
 
-A [Pi](https://pi.dev) package with five extensions. They load automatically once the package is installed — no files to copy.
+A [Pi](https://pi.dev) package with six extensions. They load automatically once the package is installed — no files to copy.
 
 ## Installation
 
@@ -26,7 +26,10 @@ pi_extensions/
 │   ├── clear-command.ts
 │   ├── remember-last-model.ts
 │   ├── model-specific-context.ts
+│   ├── copy-md.ts
 │   └── vim-select-keys.ts
+├── tests/
+│   └── copy-md.test.ts
 ├── README.md
 └── LICENSE
 ```
@@ -130,3 +133,38 @@ You can get the same result with `~/.pi/agent/keybindings.json`:
 ```
 
 This extension does it for you instead: it appends the keys to the shared `tui.select.*` keybinding definitions rather than to the user bindings, so they also survive `/reload` and apply to selectors that construct their own keybinding manager (like the session picker). An explicit `tui.select.*` entry in `keybindings.json` still takes precedence.
+
+---
+
+## copy-md
+
+Copies the **Markdown source** of the part of a message you highlighted, instead of the rendered terminal text.
+
+### Problem
+
+Selecting text in pi's fullscreen transcript copies the rendered screen lines: Markdown syntax (`**bold**`, `` `code` ``, links, list markers) is gone, terminal indentation comes along, and soft-wrapped lines turn into hard newlines. `/copy` (Ctrl+X) solves that only for the *entire* last message.
+
+### Solution
+
+1. Select the text in the transcript as usual. With `fullscreenCopyOnSelect: true` (pi's default) the rendered selection lands in the clipboard.
+2. Press **Ctrl+Shift+X** (or run `/copy-md`).
+3. The clipboard now holds the Markdown source of exactly that span, with `**`/`` ` ``/links/list markers restored, balanced inline markers, and no terminal indentation.
+
+A notification reports the matched length and a preview. If the selection cannot be found, the clipboard is left untouched.
+
+### How it works
+
+There is no API into the transcript selection, so the extension goes through the clipboard pi already filled:
+
+1. Read the clipboard (the rendered selection).
+2. Normalize selection and the session's message Markdown to letters/digits, then align: exact substring first, otherwise a greedy alignment anchored on the start of the selection (tolerates characters the renderer adds, such as bullets, line numbers, truncation markers).
+3. Expand the matched range to whole words, trailing punctuation, and the surrounding `**`/`__`/`` ` ``/`~~` markers so the copied Markdown stays balanced.
+4. Copy that source range.
+
+Sources are the user and assistant messages of the current session, newest first. Tool output is not indexed, so selecting e.g. `bash` output reports "could not find that selection".
+
+### Tests
+
+```bash
+node --test tests/
+```

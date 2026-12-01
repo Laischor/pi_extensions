@@ -1,7 +1,7 @@
 {
 	"name": "pi_extensions",
 	"version": "1.0.0",
-	"description": "Pi extensions: remember the last selected model and inject model-specific context files.",
+	"description": "Pi extensions: copy the Markdown of a selection, remember the last selected model, inject model-specific context files, and more.",
 	"keywords": [
 		"pi-package"
 	],
