@@ -63,6 +63,10 @@ This extension:
   - `/new` command
   - Fresh `pi` startup (if no user messages exist)
 
+### Toggle
+
+Run `/remember-last-model` to open a menu item where you can enable or disable the extension. The state is stored in `~/.pi/agent/remember-last-model.json` (default: enabled). You can also toggle it directly: `/remember-last-model on` or `/remember-last-model off`. When disabled, the extension neither persists nor restores the model.
+
 ### Events
 
 The extension hooks into:
